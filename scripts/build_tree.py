@@ -21,12 +21,22 @@ from pathlib import Path
 import re
 import shutil
 import sys
+import urllib.request
 import zipfile
 
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 ENGINE_DIR = SKILL_DIR / "assets" / "tree_app"
+FLAT_ASSETS_DIR = SKILL_DIR / "assets"
 SAMPLE_PHOTOS_DIR = SKILL_DIR / "samples" / "默认暖冬跨年插画"
+FLAT_SAMPLES_DIR = SKILL_DIR / "samples"
+MEDIAPIPE_CACHE_DIR = Path.home() / ".starwish_3d_tree_cache" / "mediapipe"
+
+MEDIAPIPE_MIRRORS = [
+    "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/",
+    "https://unpkg.com/@mediapipe/hands@0.4.1675469240/",
+    "https://raw.githubusercontent.com/magicjacky/starwish-3d-tree/main/assets/tree_app/libs/mediapipe/",
+]
 
 VALID_THEMES = ("emerald", "aurora", "sakura", "newyear")
 THEME_ALIASES = {
@@ -58,20 +68,10 @@ THEME_ALIASES = {
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 
-REQUIRED_ENGINE_FILES = [
+CORE_ENGINE_FILES = [
     "index.html",
     "css/style.css",
     "libs/three.min.js",
-    "libs/mediapipe/hands.js",
-    "libs/mediapipe/hands.binarypb",
-    "libs/mediapipe/hand_landmark_full.tflite",
-    "libs/mediapipe/hand_landmark_lite.tflite",
-    "libs/mediapipe/hands_solution_packed_assets.data",
-    "libs/mediapipe/hands_solution_packed_assets_loader.js",
-    "libs/mediapipe/hands_solution_simd_wasm_bin.js",
-    "libs/mediapipe/hands_solution_simd_wasm_bin.wasm",
-    "libs/mediapipe/hands_solution_wasm_bin.js",
-    "libs/mediapipe/hands_solution_wasm_bin.wasm",
     "js/themes.js",
     "js/audio.js",
     "js/stage3d.js",
@@ -80,6 +80,68 @@ REQUIRED_ENGINE_FILES = [
     "js/app.js",
     "data/config.js",
 ]
+
+MEDIAPIPE_FILES = [
+    "hands.js",
+    "hands.binarypb",
+    "hand_landmark_full.tflite",
+    "hand_landmark_lite.tflite",
+    "hands_solution_packed_assets.data",
+    "hands_solution_packed_assets_loader.js",
+    "hands_solution_simd_wasm_bin.js",
+    "hands_solution_simd_wasm_bin.wasm",
+    "hands_solution_wasm_bin.js",
+    "hands_solution_wasm_bin.wasm",
+]
+
+REQUIRED_ENGINE_FILES = CORE_ENGINE_FILES + [f"libs/mediapipe/{f}" for f in MEDIAPIPE_FILES]
+
+
+def resolve_core_asset(rel: str) -> Path | None:
+    """Resolve core asset from full layout (assets/tree_app/...) or flattened depth-2 layout (assets/<name>)."""
+    p1 = ENGINE_DIR / rel
+    if p1.exists():
+        return p1
+    p2 = FLAT_ASSETS_DIR / Path(rel).name
+    if p2.exists():
+        return p2
+    return None
+
+
+def resolve_sample_dir() -> Path:
+    if SAMPLE_PHOTOS_DIR.exists() and collect_images(SAMPLE_PHOTOS_DIR):
+        return SAMPLE_PHOTOS_DIR
+    return FLAT_SAMPLES_DIR
+
+
+def ensure_mediapipe_file(fname: str) -> Path | None:
+    """Locate MediaPipe file from bundled repo, local user cache, or download once into user cache."""
+    bundled = ENGINE_DIR / "libs" / "mediapipe" / fname
+    if bundled.exists() and bundled.stat().st_size > 100:
+        return bundled
+    cached = MEDIAPIPE_CACHE_DIR / fname
+    if cached.exists() and cached.stat().st_size > 100:
+        return cached
+    MEDIAPIPE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = cached.with_suffix(cached.suffix + ".part")
+    for base in MEDIAPIPE_MIRRORS:
+        url = base + fname
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "StarWishTree-Skill/1.0"})
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                data = resp.read()
+            if len(data) > 100:
+                tmp.write_bytes(data)
+                tmp.replace(cached)
+                return cached
+        except Exception:
+            continue
+    if tmp.exists():
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+    return None
 
 DEFAULT_WISHES = [
     "愿这个冬天，有人为你留一盏暖灯",
@@ -321,8 +383,12 @@ def read_config_js(out_dir: Path) -> dict:
 
 
 def cmd_doctor(_args: argparse.Namespace) -> int:
-    missing = [rel for rel in REQUIRED_ENGINE_FILES if not (ENGINE_DIR / rel).exists()]
-    samples = collect_images(SAMPLE_PHOTOS_DIR)
+    missing_core = [rel for rel in CORE_ENGINE_FILES if resolve_core_asset(rel) is None]
+    bundled_mp = sum(
+        1 for f in MEDIAPIPE_FILES
+        if (ENGINE_DIR / "libs" / "mediapipe" / f).exists() or (MEDIAPIPE_CACHE_DIR / f).exists()
+    )
+    samples = collect_images(resolve_sample_dir())
     try:
         import PIL  # type: ignore  # noqa: F401
         has_pil = True
@@ -330,15 +396,17 @@ def cmd_doctor(_args: argparse.Namespace) -> int:
         has_pil = False
 
     report = {
-        "ok": len(missing) == 0,
+        "ok": len(missing_core) == 0,
         "skill_dir": str(SKILL_DIR),
-        "engine_dir": str(ENGINE_DIR),
-        "missing_engine_files": missing,
+        "layout": "full" if ENGINE_DIR.exists() else "compact_depth2",
+        "missing_core_files": missing_core,
+        "mediapipe_local_ready": f"{bundled_mp}/{len(MEDIAPIPE_FILES)}",
+        "mediapipe_cache_dir": str(MEDIAPIPE_CACHE_DIR),
         "sample_photos_count": len(samples),
         "pillow_available": has_pil,
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 0 if not missing else 1
+    return 0 if not missing_core else 1
 
 
 def build_mediapipe_file_bundle(out_dir: Path) -> Path:
@@ -376,7 +444,7 @@ def build_photos_into_dir(
     used_default = False
     imgs = collect_images(photos_dir) if photos_dir else []
     if not imgs:
-        imgs = collect_images(SAMPLE_PHOTOS_DIR)
+        imgs = collect_images(resolve_sample_dir())
         used_default = True
 
     dst_photos = out_dir / "photos"
@@ -410,15 +478,28 @@ def cmd_build(args: argparse.Namespace) -> int:
     out_dir = Path(args.output).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Copy offline 3D + MediaPipe engine cleanly
-    for rel in REQUIRED_ENGINE_FILES:
-        src = ENGINE_DIR / rel
-        if not src.exists():
-            print(f"[ERROR] 缺少底层引擎文件：{src}", file=sys.stderr)
+    # Copy offline 3D core engine cleanly (supports both full repo & compact depth-2 package)
+    for rel in CORE_ENGINE_FILES:
+        src = resolve_core_asset(rel)
+        if src is None:
+            print(f"[ERROR] 缺少核心引擎文件：{rel}", file=sys.stderr)
             return 1
         dst = out_dir / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
+
+    # Copy or hydrate local offline MediaPipe 8-gesture model files (cached locally after first fetch)
+    mp_ok = 0
+    mp_missing: list[str] = []
+    for fname in MEDIAPIPE_FILES:
+        src_mp = ensure_mediapipe_file(fname)
+        if src_mp is not None:
+            dst_mp = out_dir / "libs" / "mediapipe" / fname
+            dst_mp.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src_mp, dst_mp)
+            mp_ok += 1
+        else:
+            mp_missing.append(fname)
 
     photos_dir = Path(args.photos).resolve() if args.photos else None
     captions = [c.strip() for c in args.captions.split("|") if c.strip()] if args.captions else None
@@ -443,7 +524,8 @@ def cmd_build(args: argparse.Namespace) -> int:
     write_config_js(out_dir, config)
 
     # Build CORS-free MediaPipe JS bundle so direct file:// double-click supports webcam 8 gestures with ZERO terminal!
-    build_mediapipe_file_bundle(out_dir)
+    if mp_ok > 0:
+        build_mediapipe_file_bundle(out_dir)
 
     # Create primary direct double-click Chinese entry HTML (identical to index.html)
     direct_html = out_dir / "点我直接玩_3D圣诞跨年树.html"

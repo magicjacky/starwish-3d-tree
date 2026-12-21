@@ -28,7 +28,7 @@ description: >
 
 本技能采用**「壳机分离」**架构，专为 **WorkBuddy**、**豆包工作** 等桌面端 AI 工具稳定复刻、极省积分、零翻车交付而设计：
 
-- **严禁从零重写 Three.js 或 MediaPipe 手势代码**：所有经过多轮调优的 3D 粒子松枝算法（树尖防过曝、空心体积爱心、单一主星螺旋演播、2027 立体星光字阵 + 3D 烟花、透明水晶球相册、本地离线 MediaPipe 8 手势防抖识别、Web Audio 八音盒音效）已全部固化在 `<SKILL_DIR>/assets/tree_app/`。
+- **严禁从零重写 Three.js 或 MediaPipe 手势代码**：所有经过多轮调优的 3D 粒子松枝算法（树尖防过曝、空心体积爱心、单一主星螺旋演播、2027 立体星光字阵 + 3D 烟花、透明水晶球相册、本地离线 MediaPipe 8 手势防抖识别、Web Audio 八音盒音效）已全部固化在 `<SKILL_DIR>/assets/` 引擎目录中（首次运行若本地未缓存手势模型会自动拉取并离线缓存，后续全程断网可用）。
 - **你的核心职责**：直接调用 `<SKILL_DIR>/scripts/build_tree.py`（纯 Python 标准库，零 `pip install` 依赖）完成照片装入（含空文件夹兜底 / 自动裁底部水印）、皮肤与标题定制、一键生成电脑完整版 + 微信手机离线单文件礼物版。
 
 > 命令提示：`<SKILL_DIR>` 指本 `SKILL.md` 所在目录；Windows 下优先使用 `py -X utf8` 或 `python`，macOS/Linux 使用 `python3`。
@@ -82,7 +82,7 @@ py -X utf8 "<SKILL_DIR>/scripts/build_tree.py" verify --dir "<输出文件夹路
     --wishes "第一句|第二句|第三句|第四句"
   ```
 - **用户追发「把默认皮肤换成粉雪星光心 / 2027 鎏金红火，把立体字改成 XXX，或者换一组新照片」**：
-  严禁直接改写 `js/stage3d.js`，一律使用 `customize` 原地刷新：
+  严禁直接改写底层 3D 渲染脚本，一律使用 `customize` 原地刷新：
   ```bash
   py -X utf8 "<SKILL_DIR>/scripts/build_tree.py" customize \
     --dir "<已有成品文件夹>" \
