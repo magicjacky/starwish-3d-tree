@@ -1,5 +1,23 @@
 ---
 name: starwish-3d-tree
+display_name: "隔空手势3D圣诞跨年照片树"
+display_name_en: "StarWish 3D Gesture Christmas & 2027 New Year Photo Tree"
+version: "1.0.0"
+license: MIT
+author: "丰泽AI"
+category: creative
+visibility: "public"
+homepage: https://github.com/magicjacky/starwish-3d-tree
+description_zh: "一树双节离线生成 3D 粒子照片圣诞树与 2027 跨年烟花字阵：含 4 套电影级皮肤、18 秒代码螺旋画树演播与八音盒音乐、电脑零黑窗双击直开 8 种隔空手势，并可一键导出 1.28 MB 发微信直开的手机触屏离线单文件。"
+description_en: "Generate a fully offline 3D particle photo Christmas & 2027 New Year tree with 4 cinematic themes, 18-second code-spiral showcase with music box, zero-terminal 8-gesture webcam control, and one-click mobile WeChat single-file HTML export."
+examples_zh:
+  - "用「隔空手势3D圣诞跨年照片树」技能，在当前目录生成一份成品，照片用我的照片文件夹，默认皮肤用拾光浓绿黑金，标题写「把回忆，藏进一树星光」，跨年立体字写「2027」，同时打包发微信的手机单文件版"
+  - "用「隔空手势3D圣诞跨年照片树」技能，先用自带的 6 张暖冬跨年插画生成一份「2027 鎏金红火」皮肤成品，把跨年 3D 字阵设为 2027，演播祝福改成我们的专属祝福"
+  - "把刚才生成的圣诞跨年树默认皮肤换成「粉雪星光心」，演播 4 句祝福改成新年祝福，并重新导出一份能直接发微信的手机单文件版"
+examples_en:
+  - "Use StarWish 3D Gesture Christmas & 2027 New Year Photo Tree to build an offline tree from my photos folder in the Emerald Gold theme with 2027 fireworks and a mobile single-file HTML export"
+  - "Generate a 2027 Crimson Gold tree using the 6 built-in winter illustrations with custom 3D text 2027 and personalized showcase wishes"
+  - "Switch my existing StarWish tree to the Sakura Pink Heart theme, update the 4 showcase wishes, and repack the single-file mobile HTML for sharing"
 description: >
   零代码一键生成「隔空手势 3D 圣诞跨年照片树」纯本地离线成品（圣诞树 + 2027 跨年立体星光字阵与烟花双节通用）：
   内置 4 套电影级皮肤（拾光浓绿黑金 / 极光冰晶蓝 / 粉雪星光心 / 2027 鎏金红火）、5 种 3D 粒子形态（分层圣诞树 / 星空照片水晶球 / 空心体积爱心 / 2027 立体字阵烟花 / 圣诞花环）、18 秒代码螺旋画树演播与本地八音盒音乐、电脑摄像头纯本地离线 8 种隔空手势识别（断网可用），并支持一键导出可直接发微信送家人朋友的手机触屏离线单文件 HTML。
