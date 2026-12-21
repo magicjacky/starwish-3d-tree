@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>把回忆，藏进一树星光 · 3D 圣诞跨年星愿树</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 3D WebGL Stage -->
+  <div id="stage-container"></div>
+
+  <!-- Gesture Air Cursor -->
+  <div id="gesture-cursor"></div>
+
+  <!-- Drag & Drop Photo Overlay -->
+  <div id="drop-hint">✨ 松手即可把照片装进发光水晶球</div>
+
+  <!-- Toast Feedback -->
+  <div id="toast-pill"></div>
+
+  <!-- Top-Left Title & Quick Photo Upload -->
+  <header class="header-brand ui-chrome">
+    <h1 class="brand-title" id="brand-title">把回忆，藏进一树星光</h1>
+    <p class="brand-sub" id="brand-sub">Merry Christmas &amp; 2027 · 致最特别的你</p>
+    <div class="brand-actions">
+      <button type="button" class="pill-btn compact" id="btn-add-photos">📷 换入本地照片</button>
+      <button type="button" class="pill-btn compact" id="btn-customize">✏️ 改祝福与 2027 字阵</button>
+      <input type="file" id="photo-file-input" accept="image/*" multiple style="display:none" />
+    </div>
+  </header>
+
+  <!-- Top-Right Controls -->
+  <div class="top-controls ui-chrome">
+    <button type="button" class="pill-btn" id="btn-music">🎵 音乐：关</button>
+    <button type="button" class="pill-btn" id="btn-skin">🎨 换皮肤 / 调光</button>
+    <button type="button" class="pill-btn" id="btn-firework">✨ 放烟花</button>
+    <button type="button" class="pill-btn cta-gold" id="btn-gesture">🖐️ 开启手势</button>
+  </div>
+
+  <!-- Skin & Brightness Popover -->
+  <div id="skin-popover" class="ui-chrome">
+    <div class="pop-label"><span>电影级双节皮肤</span><span>按 T 快捷切换</span></div>
+    <div class="skin-grid" id="skin-grid"></div>
+    <div class="pop-label"><span>星光亮度</span><span id="brightness-val">100%</span></div>
+    <input type="range" id="brightness-range" class="range-input" min="0.6" max="1.4" step="0.05" value="1.0" />
+  </div>
+
+  <!-- Bottom 5-Formation + 18s Cinema Dock -->
+  <nav class="bottom-dock ui-chrome" aria-label="形态切换栏">
+    <button type="button" class="pill-btn active" data-formation="tree">🎄 圣诞树</button>
+    <button type="button" class="pill-btn" data-formation="galaxy">✨ 星空球</button>
+    <button type="button" class="pill-btn" data-formation="heart">❤️ 浪漫爱心</button>
+    <button type="button" class="pill-btn" data-formation="newyear">🎆 2027 跨年</button>
+    <button type="button" class="pill-btn" data-formation="wreath">🌟 花环</button>
+    <span class="dock-divider"></span>
+    <button type="button" class="pill-btn cta-gold" id="btn-cinema">▶ 18秒演播</button>
+  </nav>
+
+  <!-- Bottom-Left Hint -->
+  <div class="status-hint ui-chrome" id="status-hint">鼠标拖拽旋转 · 点水晶球看悄悄话 · 按 H 隐藏按钮录屏</div>
+
+  <!-- Bottom-Right Live Webcam Hand Skeleton Preview -->
+  <aside id="gesture-preview-box" class="ui-chrome">
+    <video id="gesture-video" playsinline muted autoplay style="position:fixed;left:-9999px;top:-9999px;width:320px;height:240px;opacity:0.01;pointer-events:none;"></video>
+    <canvas id="gesture-canvas" width="320" height="240"></canvas>
+    <div class="gesture-bar">
+      <span id="gesture-bar-state">加载手势模型中...</span>
+      <div>
+        <button type="button" class="gesture-mini-btn" id="btn-gesture-help">8手势</button>
+        <button type="button" class="gesture-mini-btn" id="btn-toggle-preview">隐藏预览</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 18-Second Cinema Spiral Overlay -->
+  <section id="cinema-overlay" aria-hidden="true">
+    <div class="cinema-code-panel">
+      <div class="cinema-code-dots">
+        <i style="background:#ff5f57"></i>
+        <i style="background:#febc2e"></i>
+        <i style="background:#28c840"></i>
+        <span>starwish_2027.js</span>
+      </div>
+      <div id="cinema-code"></div>
+    </div>
+
+    <div class="cinema-wish-panel">
+      <h2 class="cinema-title" id="cinema-title">把回忆，藏进一树星光</h2>
+      <div class="cinema-wishes" id="cinema-wishes"></div>
+    </div>
+
+    <div class="cinema-footer">
+      <div class="cinema-progress-track">
+        <div class="cinema-progress-fill" id="cinema-progress"></div>
+      </div>
+      <button type="button" class="pill-btn compact" id="btn-exit-cinema">退出</button>
+    </div>
+  </section>
+
+  <!-- Polaroid Photo & Whisper Modal -->
+  <div id="photo-modal">
+    <div class="polaroid-card">
+      <div class="polaroid-frame">
+        <img id="modal-photo-img" alt="回忆照片" />
+      </div>
+      <h3 class="polaroid-title" id="modal-photo-title"></h3>
+      <p class="polaroid-whisper" id="modal-photo-whisper"></p>
+      <div class="polaroid-actions">
+        <button type="button" class="polaroid-btn" id="btn-modal-prev">上一张</button>
+        <button type="button" class="polaroid-btn primary" id="btn-modal-close">收起卡片</button>
+        <button type="button" class="polaroid-btn" id="btn-modal-next">下一张</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customize Title / 2027 Text / Wishes Dialog -->
+  <div id="custom-modal" class="dialog-backdrop">
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <h3>自定义标题、2027 字阵与演播祝福</h3>
+        <button type="button" class="pill-btn compact" id="btn-custom-close">关闭</button>
+      </div>
+      <div class="field-row">
+        <label for="in-title">主标题</label>
+        <input id="in-title" type="text" placeholder="把回忆，藏进一树星光" />
+      </div>
+      <div class="field-row">
+        <label for="in-sub">副标题</label>
+        <input id="in-sub" type="text" placeholder="Merry Christmas & 2027 · 致最特别的你" />
+      </div>
+      <div class="field-row">
+        <label for="in-year-text">跨年 3D 粒子立体字阵（如 2027 / LOVE / 岁岁平安）</label>
+        <input id="in-year-text" type="text" placeholder="2027" />
+      </div>
+      <div class="field-row">
+        <label for="in-wishes">18 秒演播 4 句祝福（每行一句）</label>
+        <textarea id="in-wishes" rows="4"></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+        <button type="button" class="pill-btn cta-gold" id="btn-custom-save">保存并立即生效</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8 Gestures Cheat Sheet Modal -->
+  <div id="help-modal" class="dialog-backdrop">
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <h3>隔空 8 手势对照表（纯本地离线识别）</h3>
+        <button type="button" class="pill-btn compact" id="btn-help-close">知道了</button>
+      </div>
+      <div class="gesture-guide-grid">
+        <div class="gesture-guide-item"><strong>🖐️ 五指张开</strong>整棵树炸成满屏星空，悬浮照片水晶球</div>
+        <div class="gesture-guide-item"><strong>✊ 握紧拳头</strong>瞬间聚回 3D 发光圣诞树</div>
+        <div class="gesture-guide-item"><strong>✌️ 剪刀手</strong>聚成 3D 立体浪漫爱心</div>
+        <div class="gesture-guide-item"><strong>👌 OK 手势</strong>聚成「2027」立体星光字阵并放烟花</div>
+        <div class="gesture-guide-item"><strong>✋ 手掌左右移</strong>360° 随手丝滑旋转星树视角</div>
+        <div class="gesture-guide-item"><strong>🤏 拇食指捏合</strong>锁定并放大照片水晶球看悄悄话</div>
+        <div class="gesture-guide-item"><strong>👍 竖大拇指</strong>一键切换 4 套电影级双节皮肤</div>
+        <div class="gesture-guide-item"><strong>☝️ 食指指天</strong>一键启动 / 退出 18 秒螺旋画树演播</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pure Local Scripts (Zero External CDN / Zero ESM CORS!) -->
+  <script src="libs/three.min.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/stage3d.js"></script>
+  <script src="js/gesture.js"></script>
+  <script src="js/cinema.js"></script>
+  <script src="data/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

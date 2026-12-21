@@ -1,0 +1,14 @@
+{
+  "display_name": "隔空手势3D圣诞跨年照片树",
+  "display_name_en": "StarWish 3D Gesture Christmas & 2027 New Year Photo Tree",
+  "description_zh": "一树双节离线生成 3D 粒子照片圣诞树与 2027 跨年烟花字阵：含 4 套电影级皮肤（浓绿黑金 / 极光冰晶 / 粉雪星光心 / 2027 鎏金红火）、18 秒代码螺旋画树演播与八音盒音乐、电脑本地离线 8 种隔空手势控制，并可一键导出发微信直开的手机触屏单文件礼物。",
+  "description_en": "Generate a fully offline 3D particle photo Christmas & 2027 New Year tree with 4 cinematic themes, 18-second code-spiral showcase with music box, local offline 8-gesture webcam control, and one-click mobile WeChat single-file HTML export.",
+  "examples_zh": [
+    "用「隔空手势3D圣诞跨年照片树」技能，在当前目录生成一份成品，照片用我的照片文件夹，默认皮肤用粉雪星光心，标题写「致我们的 2027」，同时打包发微信的手机单文件版",
+    "用「隔空手势3D圣诞跨年照片树」技能，先用自带的 6 张暖冬跨年插画生成一份「2027 鎏金红火」皮肤成品，把跨年 3D 字阵设为 2027，演播祝福改成我们的专属祝福",
+    "把刚才生成的圣诞跨年树重新打包成一个能发微信的手机单文件，把 4 句演播祝福改成家庭新年祝福"
+  ],
+  "examples_en": [
+    "Use StarWish 3D Gesture Christmas & 2027 New Year Photo Tree to generate a tree from my photos folder with the Sakura Pink theme and mobile single-file HTML export"
+  ]
+}
